@@ -1,0 +1,6 @@
+id=androidmcp
+name=AndroidMcp
+version=0.1.0
+versionCode=1
+author=AndroidMcp
+description=Zygisk-backed Android MCP service for authorized security research devices.
