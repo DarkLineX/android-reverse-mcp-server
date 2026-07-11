@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from android_mcp import __version__
 from android_mcp.config import ServerConfig
 from android_mcp.errors import AndroidMcpError
 from android_mcp.server import AndroidMcpServer
@@ -107,6 +108,10 @@ class AndroidMcpWebHandler(BaseHTTPRequestHandler):
 
         return {
             "ok": True,
+            "server": {
+                "name": "AndroidMcp",
+                "version": __version__,
+            },
             "config": config.public_dict(),
             "devices": devices,
             "selected_device": selected,
@@ -465,6 +470,7 @@ INDEX_HTML = r"""<!doctype html>
     function renderStatus(status) {
       const top = $('topStatus');
       top.replaceChildren();
+      top.appendChild(chip(`server ${status.server.version}`, 'ok'));
       top.appendChild(chip(`devices ${status.devices.length}`, status.devices.length ? 'ok' : 'warn'));
       top.appendChild(chip(`selected ${status.selected_device || 'none'}`, status.selected_device ? 'ok' : 'warn'));
       const z = status.zygisk && status.zygisk.zygisk;

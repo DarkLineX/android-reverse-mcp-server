@@ -5,6 +5,7 @@ import sys
 import traceback
 from typing import Any
 
+from android_mcp import __version__
 from android_mcp.audit import AuditLogger
 from android_mcp.config import ServerConfig
 from android_mcp.errors import AndroidMcpError
@@ -43,7 +44,7 @@ class AndroidMcpServer:
                 result = {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "AndroidMcp", "version": "0.1.0"},
+                    "serverInfo": {"name": "AndroidMcp", "version": __version__},
                 }
             elif method == "ping":
                 result = {}

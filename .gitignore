@@ -15,5 +15,7 @@ dist/
 *.so
 
 local.properties
+android_mcp_config.json
+server/android_mcp_config.json
 .gradle/
 build/

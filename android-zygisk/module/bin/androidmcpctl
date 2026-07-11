@@ -46,7 +46,16 @@ json_number() {
 print_error() {
   code="$1"
   message="$2"
-  printf '{"ok":false,"error":{"code":"%s","message":"%s"}}\n' "$code" "$message"
+  cat <<EOF
+{"ok":false,"error":{"code":"$code","message":"$message"}}
+EOF
+}
+
+print_raw_response() {
+  parser="$1"
+  cat <<EOF
+{"ok":true,"package":"$target_package","parser":"$parser","raw":"$raw"}
+EOF
 }
 
 package_required() {
@@ -95,12 +104,16 @@ case "$cmd" in
 
     case "$method" in
       zygisk.get_capabilities)
-        printf '{"ok":true,"capabilities":["state.selinux","app.package_info","app.components.raw","app.permissions.raw","app.processes.raw","app.task_stack.raw","app.data_files","app.read_file.small","app.hash_file","app.preferences.raw","app.database.schema.raw","app.loaded_libraries.raw","app.fds.raw","app.network.raw","root.shell.limited"],"transport":"shell_helper"}\n'
+        cat <<EOF
+{"ok":true,"capabilities":["state.selinux","app.package_info","app.components.raw","app.permissions.raw","app.processes.raw","app.task_stack.raw","app.data_files","app.read_file.small","app.hash_file","app.preferences.raw","app.database.schema.raw","app.loaded_libraries.raw","app.fds.raw","app.network.raw","root.shell.limited"],"transport":"shell_helper"}
+EOF
         ;;
       zygisk.get_selinux)
         enforce="$(getenforce 2>/dev/null | json_escape)"
         context="$(id -Z 2>/dev/null | json_escape)"
-        printf '{"ok":true,"selinux":{"enforce":"%s","context":"%s"}}\n' "$enforce" "$context"
+        cat <<EOF
+{"ok":true,"selinux":{"enforce":"$enforce","context":"$context"}}
+EOF
         ;;
       app.get_package_info)
         package_required
@@ -111,33 +124,35 @@ case "$cmd" in
         version_code="$(printf '%s\n' "$dumpsys_out" | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -n 1)"
         data_dir="/data/user/0/$target_package"
         data_dir_exists="$([ -d "$data_dir" ] && echo true || echo false)"
-        printf '{"ok":true,"package":"%s","uid":"%s","version_name":"%s","version_code":"%s","source_dir":"%s","data_dir":"%s","data_dir_exists":%s}\n' \
-          "$target_package" "$user_id" "$version_name" "$version_code" "$source_dir" "$data_dir" "$(json_bool "$data_dir_exists")"
+        data_dir_exists_json="$(json_bool "$data_dir_exists")"
+        cat <<EOF
+{"ok":true,"package":"$target_package","uid":"$user_id","version_name":"$version_name","version_code":"$version_code","source_dir":"$source_dir","data_dir":"$data_dir","data_dir_exists":$data_dir_exists_json}
+EOF
         ;;
       app.list_permissions)
         package_required
         raw="$(dumpsys package "$target_package" 2>/dev/null | sed -n '/requested permissions:/,/User 0:/p' | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"dumpsys_package_permissions_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "dumpsys_package_permissions_raw_v1"
         ;;
       app.get_signature_info)
         package_required
         raw="$(dumpsys package "$target_package" 2>/dev/null | sed -n '/Signing/,/KeySet/p' | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"dumpsys_package_signing_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "dumpsys_package_signing_raw_v1"
         ;;
       app.list_components|app.get_manifest)
         package_required
         raw="$(dumpsys package "$target_package" 2>/dev/null | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"dumpsys_package_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "dumpsys_package_raw_v1"
         ;;
       app.get_processes)
         package_required
         raw="$(ps -A 2>/dev/null | grep "$target_package" | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"ps_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "ps_raw_v1"
         ;;
       app.get_task_stack)
         package_required
         raw="$(dumpsys activity activities 2>/dev/null | grep -C 8 "$target_package" | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"dumpsys_activity_stack_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "dumpsys_activity_stack_raw_v1"
         ;;
       app.list_data_files)
         package_required
@@ -147,7 +162,9 @@ case "$cmd" in
           exit 3
         fi
         raw="$(find "$target_dir" -maxdepth 2 -print 2>/dev/null | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","root":"%s","parser":"find_raw_v1","raw":"%s"}\n' "$target_package" "$target_dir" "$raw"
+        cat <<EOF
+{"ok":true,"package":"$target_package","root":"$target_dir","parser":"find_raw_v1","raw":"$raw"}
+EOF
         ;;
       app.hash_file)
         package_required
@@ -179,17 +196,21 @@ case "$cmd" in
         fi
         raw="$(head -c "$max_bytes" "$target_path" 2>/dev/null | base64 | tr -d '\n')"
         size="$(wc -c < "$target_path" 2>/dev/null | tr -d ' ')"
-        printf '{"ok":true,"package":"%s","path":"%s","encoding":"base64","size_bytes":"%s","max_bytes":%s,"content":"%s"}\n' "$target_package" "$target_path" "$size" "$max_bytes" "$raw"
+        cat <<EOF
+{"ok":true,"package":"$target_package","path":"$target_path","encoding":"base64","size_bytes":"$size","max_bytes":$max_bytes,"content":"$raw"}
+EOF
         ;;
       app.list_preferences)
         package_required
         pref_dir="/data/user/0/$target_package/shared_prefs"
         if [ ! -d "$pref_dir" ]; then
-          printf '{"ok":true,"package":"%s","preferences":[],"note":"shared_prefs directory not found"}\n' "$target_package"
+          cat <<EOF
+{"ok":true,"package":"$target_package","preferences":[],"note":"shared_prefs directory not found"}
+EOF
           exit 0
         fi
         raw="$(find "$pref_dir" -maxdepth 1 -type f -name '*.xml' -print 2>/dev/null | while read pref; do echo "FILE:$pref"; sed -n 's/.*name="\([^"]*\)".*/KEY:\1/p' "$pref" 2>/dev/null | head -n 200; done | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"shared_prefs_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "shared_prefs_raw_v1"
         ;;
       app.describe_database)
         package_required
@@ -206,7 +227,9 @@ case "$cmd" in
         if command -v sqlite3 >/dev/null 2>&1; then
           raw="$(sqlite3 "$target_path" '.tables' 2>/dev/null | json_escape)"
           schema="$(sqlite3 "$target_path" '.schema' 2>/dev/null | json_escape_limit 500)"
-          printf '{"ok":true,"package":"%s","path":"%s","tables_raw":"%s","schema_raw":"%s"}\n' "$target_package" "$target_path" "$raw" "$schema"
+          cat <<EOF
+{"ok":true,"package":"$target_package","path":"$target_path","tables_raw":"$raw","schema_raw":"$schema"}
+EOF
         else
           print_error "sqlite3_unavailable" "sqlite3 binary is not available on device"
           exit 4
@@ -215,17 +238,17 @@ case "$cmd" in
       app.list_loaded_libraries)
         package_required
         raw="$(for pid in $(target_pids); do echo "PID:$pid"; cat "/proc/$pid/maps" 2>/dev/null | awk '/\\.so/ {print $6}' | sort -u | head -n 300; done | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"proc_maps_so_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "proc_maps_so_raw_v1"
         ;;
       app.list_fds)
         package_required
         raw="$(for pid in $(target_pids); do echo "PID:$pid"; ls -l "/proc/$pid/fd" 2>/dev/null | head -n 300; done | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"proc_fd_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "proc_fd_raw_v1"
         ;;
       app.list_network_connections)
         package_required
         raw="$({ for pid in $(target_pids); do echo "PID:$pid"; ls -l "/proc/$pid/fd" 2>/dev/null | grep socket | head -n 200; done; echo "---tcp---"; cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | head -n 400; } | json_escape_limit 500)"
-        printf '{"ok":true,"package":"%s","parser":"proc_net_raw_v1","raw":"%s"}\n' "$target_package" "$raw"
+        print_raw_response "proc_net_raw_v1"
         ;;
       *)
         print_error "unknown_method" "unknown AndroidMcp method"
