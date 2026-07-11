@@ -33,11 +33,12 @@ class ZygiskTransport:
             ensure_ascii=False,
             separators=(",", ":"),
         )
-        command = (
+        inner = (
             "ANDROID_MCP_REQUEST="
             + self._shell_quote(payload)
             + " /data/adb/modules/androidmcp/bin/androidmcpctl request"
         )
+        command = "su -c " + self._shell_quote(inner)
         result = self.adb.shell(command, device_id=resolved_device, check=False)
         if result.returncode != 0:
             raise ZygiskServiceError(
@@ -68,12 +69,18 @@ class ZygiskTransport:
         resolved_device = device_id or self.config.default_device_id
         root = self.adb.shell("su -c id", device_id=resolved_device, check=False)
         module = self.adb.shell(
-            "test -d /data/adb/modules/androidmcp && echo present || echo missing",
+            "su -c "
+            + self._shell_quote(
+                "test -d /data/adb/modules/androidmcp && echo present || echo missing",
+            ),
             device_id=resolved_device,
             check=False,
         )
         service = self.adb.shell(
-            "test -S /dev/socket/android_mcp && echo running || echo unknown",
+            "su -c "
+            + self._shell_quote(
+                "test -S /dev/socket/android_mcp && echo running || echo unknown",
+            ),
             device_id=resolved_device,
             check=False,
         )

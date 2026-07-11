@@ -61,6 +61,14 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-device.ps1 -Package com.e
 
 The script checks ADB visibility, `androidmcpctl status`, capabilities, SELinux and one target package info query.
 
+## WebUI smoke
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\webui.ps1
+```
+
+Open `http://127.0.0.1:8765`.
+
 ## Current limitation
 
 The packaged module currently contains the shell control helper and service scripts.

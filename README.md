@@ -21,6 +21,18 @@ powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
 
 More details: [docs/build.md](docs/build.md)
 
+## WebUI
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\webui.ps1
+```
+
+Default URL:
+
+```text
+http://127.0.0.1:8765
+```
+
 ## Planning
 
 The original planning document is kept in [READNE.md](READNE.md).
