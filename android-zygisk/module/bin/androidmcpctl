@@ -118,10 +118,9 @@ EOF
       app.get_package_info)
         package_required
         source_dir="$(pm path "$target_package" 2>/dev/null | sed 's/^package://' | head -n 1 | json_escape)"
-        dumpsys_out="$(dumpsys package "$target_package" 2>/dev/null)"
-        user_id="$(printf '%s\n' "$dumpsys_out" | sed -n 's/.*userId=\([0-9]*\).*/\1/p' | head -n 1)"
-        version_name="$(printf '%s\n' "$dumpsys_out" | sed -n 's/.*versionName=\([^ ]*\).*/\1/p' | head -n 1 | json_escape)"
-        version_code="$(printf '%s\n' "$dumpsys_out" | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -n 1)"
+        user_id="$(dumpsys package "$target_package" 2>/dev/null | sed -n 's/.*userId=\([0-9]*\).*/\1/p' | head -n 1)"
+        version_name="$(dumpsys package "$target_package" 2>/dev/null | sed -n 's/.*versionName=\([^ ]*\).*/\1/p' | head -n 1 | json_escape)"
+        version_code="$(dumpsys package "$target_package" 2>/dev/null | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -n 1)"
         data_dir="/data/user/0/$target_package"
         data_dir_exists="$([ -d "$data_dir" ] && echo true || echo false)"
         data_dir_exists_json="$(json_bool "$data_dir_exists")"
