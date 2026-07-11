@@ -22,6 +22,18 @@ http://127.0.0.1:8765
 - Tool Runner: direct MCP tool invocation with JSON arguments.
 - Audit Log: recent `artifacts/logs/audit.jsonl` entries.
 
+## Module-manager entry
+
+The Android module also ships a manager-side WebUI entry:
+
+```text
+android-zygisk/module/webroot/index.html
+```
+
+APatch/FolkPatch/KernelSU-compatible managers should show a WebUI button when
+the module contains this directory. The module also includes `action.sh` as a
+fallback click entry for managers that expose action scripts instead of WebUI.
+
 ## Config file
 
 The WebUI writes:

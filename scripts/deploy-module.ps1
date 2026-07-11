@@ -1,6 +1,6 @@
 param(
     [string]$Device = $env:ANDROID_MCP_DEVICE,
-    [string]$ZipPath = "dist/androidmcp-magisk.zip",
+    [string]$ZipPath = "",
     [ValidateSet("manual", "magisk")]
     [string]$InstallMode = "manual"
 )
@@ -9,6 +9,12 @@ $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "env.ps1")
 
 $repo = Resolve-Path (Join-Path $PSScriptRoot "..")
+if (-not $ZipPath) {
+    $moduleProp = Join-Path $repo "android-zygisk/module/module.prop"
+    $versionLine = Get-Content $moduleProp | Where-Object { $_ -match '^version=' } | Select-Object -First 1
+    $version = ($versionLine -replace '^version=', '').Trim()
+    $ZipPath = "dist/AndroidMcp_APatch_Zygisk_$version.zip"
+}
 $zip = Join-Path $repo $ZipPath
 
 if (-not (Test-Path $zip)) {

@@ -123,7 +123,7 @@ class AndroidMcpWebHandler(BaseHTTPRequestHandler):
                     os.path.join(config.artifacts_dir, "logs", "audit.jsonl"),
                 ),
                 "magisk_zip": os.path.abspath(
-                    os.path.join(os.getcwd(), "..", "dist", "androidmcp-magisk.zip"),
+                    os.path.join(os.getcwd(), "..", "dist"),
                 ),
             },
         }
@@ -186,6 +186,12 @@ def run_web(config: ServerConfig | None = None) -> None:
 
 
 def main() -> None:
+    if any(arg in {"-h", "--help", "help"} for arg in sys.argv[1:]):
+        print("usage: android-mcp-web")
+        print("")
+        print("Starts the AndroidMcp local WebUI.")
+        print("Configure host/port with ANDROID_MCP_WEB_HOST and ANDROID_MCP_WEB_PORT.")
+        return
     run_web()
 
 

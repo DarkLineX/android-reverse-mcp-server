@@ -1,6 +1,6 @@
 id=androidmcp
 name=AndroidMcp
-version=0.2.0
-versionCode=2
+version=0.2.1
+versionCode=3
 author=AndroidMcp
-description=Zygisk-backed Android MCP service for authorized security research devices.
+description=Zygisk-backed Android MCP service with APatch/FolkPatch WebUI entry for authorized security research devices.

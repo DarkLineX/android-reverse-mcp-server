@@ -9,6 +9,10 @@ dependencies = []
 android-mcp = "android_mcp.__main__:main"
 android-mcp-web = "android_mcp.web:main"
 
+[tool.setuptools.packages.find]
+include = ["android_mcp*"]
+exclude = ["artifacts*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

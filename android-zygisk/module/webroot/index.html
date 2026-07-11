@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AndroidMcp</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --line: #d9dee6;
+      --text: #17202a;
+      --muted: #5f6b7a;
+      --blue: #1d5fd0;
+      --green: #147a3c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+    p { margin: 8px 0; color: var(--muted); }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .status {
+      display: inline-block;
+      padding: 4px 8px;
+      border: 1px solid #9bd3b1;
+      border-radius: 999px;
+      color: var(--green);
+      background: #f1fbf4;
+      font-size: 12px;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+    }
+    pre {
+      overflow: auto;
+      padding: 10px;
+      border-radius: 6px;
+      background: #f0f2f5;
+      border: 1px solid var(--line);
+    }
+    a.button {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>AndroidMcp</h1>
+  <span class="status">Module WebUI entry installed</span>
+
+  <div class="panel">
+    <strong>Desktop WebUI</strong>
+    <p>The full AndroidMcp dashboard runs on the PC side.</p>
+    <pre>powershell -ExecutionPolicy Bypass -File scripts\webui.ps1</pre>
+    <p>Then open:</p>
+    <pre>http://127.0.0.1:8765</pre>
+  </div>
+
+  <div class="panel">
+    <strong>Open from phone</strong>
+    <p>Forward the PC WebUI to the phone through ADB:</p>
+    <pre>adb reverse tcp:8765 tcp:8765</pre>
+    <a class="button" href="http://127.0.0.1:8765">Open Desktop WebUI</a>
+  </div>
+
+  <div class="panel">
+    <strong>Device helper</strong>
+    <p>Run status from root shell:</p>
+    <pre>/data/adb/modules/androidmcp/bin/androidmcpctl status</pre>
+  </div>
+</body>
+</html>

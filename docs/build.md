@@ -41,7 +41,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package-magisk.ps1
 Output:
 
 ```text
-dist/androidmcp-magisk.zip
+dist/AndroidMcp_APatch_Zygisk_<version>.zip
 ```
 
 ## Deploy to a test device

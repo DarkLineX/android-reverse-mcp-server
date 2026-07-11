@@ -20,11 +20,13 @@ cp -R "$SRC" "$DST"
 
 chmod -R 0755 "$DST"
 chmod 0755 "$DST/bin/androidmcpctl"
+chmod 0755 "$DST/action.sh"
 chmod 0755 "$DST/service.sh"
 chmod 0755 "$DST/post-fs-data.sh"
 chmod 0755 "$DST/customize.sh"
 chmod 0644 "$DST/module.prop"
 chmod 0644 "$DST/zygisk/"*
+chmod -R 0755 "$DST/webroot"
 
 mkdir -p /data/adb/androidmcp
 chmod 0700 /data/adb/androidmcp
